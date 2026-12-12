@@ -24,3 +24,22 @@ test('the typing cap is a duration: a wall clock stepped forward does not stop a
     t.mock.timers.reset();
   }
 });
+
+test('the typing cap still ends the loop: five minutes on the monotonic clock, and the next refresh stops it', (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const client = { sendTyping: async () => {} } as unknown as ConstructorParameters<typeof DiscordModule>[0];
+  const mod = new DiscordModule(client, { token: 'test-token' } as never);
+  const m = mod as unknown as { replyContexts: Map<string, unknown>; typingLoops: Map<string, unknown>; startTypingLoop(a: string): void; stopTypingLoop(a: string): void };
+  m.replyContexts.set('default', { channelId: 'c1' });
+  const realNow = performance.now.bind(performance);
+  try {
+    m.startTypingLoop('agent');
+    performance.now = () => realNow() + 5 * 60_000 + 1;
+    t.mock.timers.tick(8_000);
+    assert.strictEqual(m.typingLoops.has('agent'), false, 'the cap ended the loop');
+  } finally {
+    performance.now = realNow;
+    m.stopTypingLoop('agent');
+    t.mock.timers.reset();
+  }
+});

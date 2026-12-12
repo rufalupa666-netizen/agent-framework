@@ -84,6 +84,7 @@ import {
 } from '../src/mcpl/references.js';
 import { createMockResponse, MockMembrane } from './helpers/mock-membrane.js';
 import { until } from './helpers/dendrite.js';
+import { setMonotonicNowForTests } from '../src/framework.js';
 
 /** Give the framework MCPL server configs for its fetcher to resolve, without
  *  connecting to them: a ws:// or wss:// url for one the host connects to over
@@ -1846,6 +1847,15 @@ describe('save_recent_image provenance (issue #104)', () => {
       pending.delete('call_snap');
       await waiting;
       assert.strictEqual(settled, 'ok');
+      // And it still ends: on the monotonic clock, two minutes with the sibling open is the barrier's limit.
+      let mono = 0;
+      setMonotonicNowForTests(h.framework, () => mono);
+      pending.set('call_snap', { id: 'call_snap', name: 'snap' });
+      const expiring = (h.framework as unknown as { awaitSiblingToolCalls(a: unknown, c: unknown): Promise<void> })
+        .awaitSiblingToolCalls(agent, { id: 'call_save', name: 'save_recent_image' });
+      await new Promise((r) => setTimeout(r, 50));
+      mono = 120_001;
+      await assert.rejects(expiring, /still pending after 120s/);
     } finally {
       Date.now = realNow;
       await h.framework.stop();

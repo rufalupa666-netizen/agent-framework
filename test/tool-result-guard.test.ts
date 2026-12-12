@@ -3867,7 +3867,7 @@ test("a batch's deadline is taken when it is queued, not when the batches ahead 
     let entered = 0;
     let taken = 0;
     r.guard.setHost({
-      deadline: () => { taken++; return Date.now() + 60_000; },
+      deadline: () => { taken++; return performance.now() + 60_000; },
       spill: async () => { entered++; if (entered === 1) await first.opened; return null; },
       track: () => {}, idle: () => {},
     });

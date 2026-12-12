@@ -8458,11 +8458,6 @@ export class AgentFramework {
     return 'kicking';
   }
 
-  /** When a hold's timer next fires: at its deadline, stepped past what one
-   *  timer can hold. A hold with no deadline (a wait held until released, or
-   *  the stand-in for unreadable records) asks again as often as unreadable
-   *  records are read again: records that read again end it, and nothing
-   *  announces that. */
   /** Monotonic milliseconds, for a duration (a batch's spill deadline, the
    *  save barrier): a wall-clock step moves neither. performance.now(), or
    *  the clock a test set. */
@@ -8470,6 +8465,12 @@ export class AgentFramework {
     const held = testMonotonicClocks.get(this);
     return held ? held() : performance.now();
   }
+
+  /** When a hold's timer next fires: at its deadline, stepped past what one
+   *  timer can hold. A hold with no deadline (a wait held until released, or
+   *  the stand-in for unreadable records) asks again as often as unreadable
+   *  records are read again: records that read again end it, and nothing
+   *  announces that. */
   private providerHoldTimerMs(remaining: number): number {
     return Number.isFinite(remaining)
       ? Math.min(remaining, MAX_TIMER_DELAY_MS)
