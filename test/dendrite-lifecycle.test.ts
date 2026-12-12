@@ -286,7 +286,7 @@ describe('Dendrite lifecycle', () => {
     membrane.script('worker-2', waitCall('g2'), say('worker-2 done'));
     const { agent, contextManager } = await framework.createEphemeralAgent(
       { name: 'worker-2', model: 'test-model', systemPrompt: 'Do the task.', allowedTools: 'all' },
-      { ...workerSpec('worker-2'), lifetime: { kind: 'task', idleTimeoutMs: 2_000 } },
+      { ...workerSpec('worker-2'), lifetime: { kind: 'task', idleTimeoutMs: 60_000 } }, // a bound no run reaches (test/helpers/run-watchdog.ts): the hour's step still exceeds it
     );
     contextManager.addMessage('user', [{ type: 'text', text: 'Go.' }]);
     const settled = framework.runEphemeralToCompletion(agent, contextManager, { idlePollMs: 50 }).then(
