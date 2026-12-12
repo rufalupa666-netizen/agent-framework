@@ -460,7 +460,11 @@ export interface FrameworkConfig {
    * so does a deferred coalesced batch, which a turn started for another
    * burst leaves unassembled, a notice that arrives meanwhile included; a
    * channel-less burst another turn has read is dropped,
-   * addressed or not, as its wake asks for no reply in a channel. The turn's
+   * addressed or not, as its wake asks for no reply in a channel. A turn
+   * keeps a subject it was woken for even when that batch is withdrawn and
+   * re-formed under the same subject while the turn waits, possibly from
+   * another channel: the claim is by subject, not by batch, as without the
+   * option (#1096). The turn's
    * `incoming` anchor (what servers are told the agent replies to) stays the
    * latest delivered inbound message, which can be a held channel's; a
    * refusal's reaction goes on the message the turn answers, as always. Any other wake (a timer, an operator's, a tool

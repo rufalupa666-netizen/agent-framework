@@ -23070,8 +23070,11 @@ export class AgentFramework {
    *  wakes') is never left, whether its wakes were batch-only or merged with
    *  another wake: a notice that queues a fresh wake for it while the start
    *  is parked or assembling would otherwise send this turn out without the
-   *  content it was started for. `isMessageWake` is defensive here: a queued
-   *  coalesced wake is one by construction. */
+   *  content it was started for. The claim is by subject, not by batch: a
+   *  batch withdrawn (retracted, displaced) and re-formed under the same
+   *  subject while the start waits, possibly from another channel, is taken
+   *  too, as without the option; #1096 keys it by batch. `isMessageWake` is
+   *  defensive here: a queued coalesced wake is one by construction. */
   private quietLeaves(agentName: string, own: ReadonlySet<string>): ((subject: string) => boolean) | undefined {
     if (!this.quietPeriod) return undefined;
     return (subject) => {
